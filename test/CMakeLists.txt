@@ -22,6 +22,8 @@ target_include_directories(SiocTest PUBLIC
 )
 
 target_link_libraries(SiocTest
+    Sioc
+    SiocWarnings
     gmock_main
 )
 

@@ -3,6 +3,7 @@
 
 # compiles the headers with the minimum language version required for using Sioc
 add_library(SiocCpp17Check OBJECT Cpp17Check.cpp)
+target_link_libraries(SiocCpp17Check PRIVATE Sioc SiocWarnings)
 
 set_target_properties(SiocCpp17Check PROPERTIES
     CXX_STANDARD 17

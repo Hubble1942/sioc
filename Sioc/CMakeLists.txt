@@ -19,3 +19,4 @@ set(Sioc_SRC
 
 # header only library, the sources are listed to show them in IDEs
 add_library(Sioc INTERFACE ${Sioc_SRC})
+target_include_directories(Sioc INTERFACE ${PROJECT_SOURCE_DIR})
