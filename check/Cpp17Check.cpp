@@ -3,7 +3,7 @@
 
 // Uses all features of Sioc, so the templates get instantiated with C++17.
 
-#include <Sioc/Container.h>
+#include <Sioc/ContainerBuilder.h>
 #include <Sioc/Lazy.h>
 
 namespace Sioc { namespace Cpp17Check {
@@ -44,13 +44,17 @@ public:
 // NOLINTNEXTLINE(misc-use-internal-linkage): unused, an internal function would be a warning
 void UseAllFeatures()
 {
-    Container container;
+    ContainerBuilder builder;
 
-    container.RegisterType<A>().Named<A>("a").SingleInstance();
-    container.RegisterInstance(std::make_shared<A>()).WeakSingleInstance();
-    container.Register(TYPE(B, INJECT_NAMED(A, "a")));
-    container.Register(FACTORY(std::make_shared<C>(INJECT_ALL(A), INJECT_FACTORY(A), INJECT_LAZY(A))));
-    container.Register(TYPE(D, INJECT(A), INJECT(A), INJECT(A)));
+    builder.RegisterType<A>().Named<A>("a").SingleInstance();
+    builder.RegisterInstance(std::make_shared<A>()).WeakSingleInstance();
+    builder.Register(TYPE(B, INJECT_NAMED(A, "a")));
+    builder.Register(FACTORY(std::make_shared<C>(INJECT_ALL(A), INJECT_FACTORY(A), INJECT_LAZY(A))));
+    builder.Register(TYPE(D, INJECT(A), INJECT(A), INJECT(A)));
+    builder.Decorate<A>([](const Container&, std::shared_ptr<A> a) { return a; }).SingleInstance();
+    builder.Decorate<B>([](const Container&, std::shared_ptr<B> b) { return b; }).WeakSingleInstance();
+
+    const auto container = builder.Build();
 
     container.Resolve<B>();
     container.ResolveAll<C>();

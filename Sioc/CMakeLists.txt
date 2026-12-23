@@ -3,7 +3,9 @@
 
 set(Sioc_SRC
     Container.h
+    ContainerBuilder.h
     Detail/ActivatorRegistry.h
+    Detail/DecorationModifier.h
     Detail/DeduceReturnType.h
     Detail/GenericActivator.h
     Detail/IActivator.h

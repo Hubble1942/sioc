@@ -3,7 +3,7 @@
 
 #include "TestHelpers/SomeClasses.h"
 
-#include <Sioc/Container.h>
+#include <Sioc/ContainerBuilder.h>
 #include <gtest/gtest.h>
 
 namespace Sioc {
@@ -12,9 +12,11 @@ using namespace TestHelpers;
 
 TEST(RegisterResolveTest, SimpleRegisterResolveOfDefaultConstructibleType)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>();
+    builder.RegisterType<A>();
+
+    const auto sut = builder.Build();
 
     auto resolved = sut.Resolve<A>();
 
@@ -23,12 +25,14 @@ TEST(RegisterResolveTest, SimpleRegisterResolveOfDefaultConstructibleType)
 
 TEST(RegisterResolveTest, AggregateType)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>();
-    sut.RegisterType<B>();
-    sut.RegisterType<C>();
-    sut.Register(TYPE(Aggregate, INJECT(A), INJECT(B), INJECT(C)));
+    builder.RegisterType<A>();
+    builder.RegisterType<B>();
+    builder.RegisterType<C>();
+    builder.Register(TYPE(Aggregate, INJECT(A), INJECT(B), INJECT(C)));
+
+    const auto sut = builder.Build();
 
     auto resolved = sut.Resolve<Aggregate>();
 
@@ -40,9 +44,11 @@ TEST(RegisterResolveTest, AggregateType)
 
 TEST(RegisterResolveTest, InjectIndependentOfTheContainer)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.Register(TYPE(Aggregate, std::make_shared<A>(), std::make_shared<B>(), std::make_shared<C>()));
+    builder.Register(TYPE(Aggregate, std::make_shared<A>(), std::make_shared<B>(), std::make_shared<C>()));
+
+    const auto sut = builder.Build();
 
     auto resolved = sut.Resolve<Aggregate>();
 
@@ -51,11 +57,13 @@ TEST(RegisterResolveTest, InjectIndependentOfTheContainer)
 
 TEST(RegisterResolveTest, MultipleRegistrationToSameTypeResolvesToLast)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.Register(TYPE(IntHolder, 42));
-    sut.Register(TYPE(IntHolder, 4711));
-    sut.Register(TYPE(IntHolder, 31415));
+    builder.Register(TYPE(IntHolder, 42));
+    builder.Register(TYPE(IntHolder, 4711));
+    builder.Register(TYPE(IntHolder, 31415));
+
+    const auto sut = builder.Build();
 
     auto resolved = sut.Resolve<IntHolder>();
 
@@ -65,11 +73,13 @@ TEST(RegisterResolveTest, MultipleRegistrationToSameTypeResolvesToLast)
 
 TEST(RegisterResolveTest, ResolveAllGetsAll)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.Register(TYPE(IntHolder, 42));
-    sut.Register(TYPE(IntHolder, 4711));
-    sut.Register(TYPE(IntHolder, 31415));
+    builder.Register(TYPE(IntHolder, 42));
+    builder.Register(TYPE(IntHolder, 4711));
+    builder.Register(TYPE(IntHolder, 31415));
+
+    const auto sut = builder.Build();
 
     auto all = sut.ResolveAll<IntHolder>();
 
@@ -81,10 +91,12 @@ TEST(RegisterResolveTest, ResolveAllGetsAll)
 
 TEST(RegisterResolveTest, RegisterInstance)
 {
-    Container sut;
+    ContainerBuilder builder;
     auto instance = std::make_shared<A>();
 
-    sut.RegisterInstance(instance);
+    builder.RegisterInstance(instance);
+
+    const auto sut = builder.Build();
 
     auto resolved = sut.Resolve<A>();
 
@@ -93,11 +105,13 @@ TEST(RegisterResolveTest, RegisterInstance)
 
 TEST(RegisterResolveTest, FactoryStatementReturningReference)
 {
-    Container sut;
+    ContainerBuilder builder;
     auto instance = std::make_shared<A>();
     const auto& reference = instance;
 
-    sut.Register(FACTORY(reference));
+    builder.Register(FACTORY(reference));
+
+    const auto sut = builder.Build();
 
     auto resolved = sut.Resolve<A>();
 

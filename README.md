@@ -22,33 +22,47 @@ The bullet list:
 To start using Sioc, you will need to include it:
 
 ```cpp
-#include <Sioc/Container.h>
+#include <Sioc/ContainerBuilder.h>
 ```
 
-Create an instance of the Container:
+Register some types with a `ContainerBuilder`:
 
 ```cpp
-Sioc::Container container;
+Sioc::ContainerBuilder builder;
+builder.RegisterType<DefaultConstructable>();
+builder.Register([](const Sioc::Container&) { return std::make_shared<NonDefaultCtor>(42); });
+builder.RegisterType<Derived>().Named<Middle>("Foo").As<Base>().SingleInstance();
+builder.Register(TYPE(BaseHolder, INJECT(Base))).WeakSingleInstance();
 ```
 
-And register some types:
+Build the `Container`, which takes no registrations, and resolv'em:
 
 ```cpp
-container.RegisterType<DefaultConstructable>();
-container.Register([](const Sioc::Container&) { return std::make_shared<NonDefaultCtor>(42); });
-container.RegisterType<Derived>().Named<Middle>("Foo").As<Base>().SingleInstance();
-container.Register(TYPE(BaseHolder, INJECT(Base))).WeakSingleInstance();
-```
-
-Now you're ready to resolv'em:
-
-```cpp
+const auto container = builder.Build();
 auto a = container.Resolve<DefaultConstructable>();
 auto b = container.ResolveNamed<Middle>("Foo");
 auto c = container.ResolveAll<BaseHolder>();
 ```
 
+Nothing resolves before `Build()`, nothing registers after it. The `Container` is neither copied nor moved: the
+factories that `INJECT_FACTORY` and `INJECT_LAZY` inject keep a reference to it.
+
 Have a look at the tests for further examples.
+
+### Decorators
+
+`Decorate<T>` wraps the registration that `Resolve<T>()` returns so far. Its delegate takes the container and that
+registration's instance, and returns the decorator:
+
+```cpp
+builder.RegisterType<Derived>().As<Base>().SingleInstance();
+builder.Decorate<Base>([](const Sioc::Container&, std::shared_ptr<Base> base) {
+    return std::make_shared<LoggingBase>(std::move(base));
+}).SingleInstance();
+```
+
+A decorator is transient unless modified, whatever the lifetime of the registration it wraps. The registration's other
+types and the earlier registrations of `T` stay undecorated; a later registration of `T` wins over the decorator.
 
 ### Injection helpers
 
@@ -66,8 +80,8 @@ Have a look at the tests for further examples.
 | `INJECT_LAZY(type)` | `Sioc::Lazy<type>` resolving on first access (requires `<Sioc/Lazy.h>`) |
 
 ```cpp
-container.Register(TYPE(Client, INJECT_NAMED(Middle, "Foo"), INJECT_ALL(Base), INJECT_FACTORY(Service), INJECT_LAZY(Service)));
-container.Register(FACTORY(std::make_shared<BaseHolder>(INJECT(Base))));
+builder.Register(TYPE(Client, INJECT_NAMED(Middle, "Foo"), INJECT_ALL(Base), INJECT_FACTORY(Service), INJECT_LAZY(Service)));
+builder.Register(FACTORY(std::make_shared<BaseHolder>(INJECT(Base))));
 ```
 
 `INJECT` and `INJECT_NAMED` pass the instance the way the constructor parameter asks for it: a

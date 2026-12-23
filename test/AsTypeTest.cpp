@@ -3,7 +3,7 @@
 
 #include "TestHelpers/SomeClasses.h"
 
-#include <Sioc/Container.h>
+#include <Sioc/ContainerBuilder.h>
 #include <gtest/gtest.h>
 
 namespace Sioc {
@@ -12,9 +12,11 @@ using namespace TestHelpers;
 
 TEST(AsTypeTest, InheritedTypesArentImplicitlyRegistered)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<Derived>();
+    builder.RegisterType<Derived>();
+
+    const auto sut = builder.Build();
 
     EXPECT_NE(nullptr, sut.Resolve<Derived>());
     EXPECT_EQ(nullptr, sut.Resolve<Middle>());
@@ -23,9 +25,11 @@ TEST(AsTypeTest, InheritedTypesArentImplicitlyRegistered)
 
 TEST(AsTypeTest, ExplicitRegisterInheritedTypes)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<Derived>().As<Base>();
+    builder.RegisterType<Derived>().As<Base>();
+
+    const auto sut = builder.Build();
 
     EXPECT_NE(nullptr, sut.Resolve<Derived>());
     EXPECT_EQ(nullptr, sut.Resolve<Middle>());
@@ -34,9 +38,11 @@ TEST(AsTypeTest, ExplicitRegisterInheritedTypes)
 
 TEST(AsTypeTest, ExplicitRegisterAllInheritedTypes)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<Derived>().As<Base>().As<Middle>();
+    builder.RegisterType<Derived>().As<Base>().As<Middle>();
+
+    const auto sut = builder.Build();
 
     EXPECT_NE(nullptr, sut.Resolve<Derived>());
     EXPECT_NE(nullptr, sut.Resolve<Middle>());
@@ -45,9 +51,11 @@ TEST(AsTypeTest, ExplicitRegisterAllInheritedTypes)
 
 TEST(AsTypeTest, TheOriginallyRegisteredTypeIsResolved)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<Derived>().As<Base>();
+    builder.RegisterType<Derived>().As<Base>();
+
+    const auto sut = builder.Build();
 
     EXPECT_NE(nullptr, std::dynamic_pointer_cast<Middle>(sut.Resolve<Base>()));
     EXPECT_NE(nullptr, std::dynamic_pointer_cast<Derived>(sut.Resolve<Base>()));
@@ -55,9 +63,11 @@ TEST(AsTypeTest, TheOriginallyRegisteredTypeIsResolved)
 
 TEST(AsTypeTest, AsDoesNotSumUp)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<Base>().As<Base>().As<Base>().As<Base>().As<Base>();
+    builder.RegisterType<Base>().As<Base>().As<Base>().As<Base>().As<Base>();
+
+    const auto sut = builder.Build();
 
     EXPECT_EQ(1U, sut.ResolveAll<Base>().size());
 }

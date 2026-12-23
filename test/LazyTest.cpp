@@ -3,7 +3,7 @@
 
 #include "TestHelpers/SomeClasses.h"
 
-#include <Sioc/Container.h>
+#include <Sioc/ContainerBuilder.h>
 #include <Sioc/Lazy.h>
 #include <gtest/gtest.h>
 
@@ -56,10 +56,12 @@ TEST(LazyTest, GetActivatesOnlyOnce)
 
 TEST(LazyTest, InjectLazyResolvesOnFirstAccess)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>().SingleInstance();
-    sut.Register(TYPE(LazyAHolder, INJECT_LAZY(A)));
+    builder.RegisterType<A>().SingleInstance();
+    builder.Register(TYPE(LazyAHolder, INJECT_LAZY(A)));
+
+    const auto sut = builder.Build();
 
     auto holder = sut.Resolve<LazyAHolder>();
 
@@ -69,10 +71,12 @@ TEST(LazyTest, InjectLazyResolvesOnFirstAccess)
 
 TEST(LazyTest, InjectLazyWithinFactory)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>().SingleInstance();
-    sut.Register(FACTORY(std::make_shared<LazyAHolder>(INJECT_LAZY(A))));
+    builder.RegisterType<A>().SingleInstance();
+    builder.Register(FACTORY(std::make_shared<LazyAHolder>(INJECT_LAZY(A))));
+
+    const auto sut = builder.Build();
 
     auto holder = sut.Resolve<LazyAHolder>();
 

@@ -3,7 +3,7 @@
 
 #include "TestHelpers/SomeClasses.h"
 
-#include <Sioc/Container.h>
+#include <Sioc/ContainerBuilder.h>
 #include <gtest/gtest.h>
 #include <type_traits>
 
@@ -103,14 +103,16 @@ TEST(InjectedTest, AssertsThatTheTypeIsRegistered)
 
 TEST(InjectedTest, TypePassesWhatTheConstructorAsksFor)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>().SingleInstance();
-    sut.RegisterType<B>();
-    sut.Register(TYPE(UserAndKeeper, INJECT(A), INJECT(B)));
-    sut.Register(TYPE(WeakHolder, INJECT(Middle)));
-    sut.Register(TYPE(ConstUser, INJECT(Middle)));
-    sut.RegisterType<Derived>().As<Middle>().SingleInstance();
+    builder.RegisterType<A>().SingleInstance();
+    builder.RegisterType<B>();
+    builder.Register(TYPE(UserAndKeeper, INJECT(A), INJECT(B)));
+    builder.Register(TYPE(WeakHolder, INJECT(Middle)));
+    builder.Register(TYPE(ConstUser, INJECT(Middle)));
+    builder.RegisterType<Derived>().As<Middle>().SingleInstance();
+
+    const auto sut = builder.Build();
 
     const auto userAndKeeper = sut.Resolve<UserAndKeeper>();
     EXPECT_EQ(sut.Resolve<A>().get(), userAndKeeper->a_);
@@ -122,11 +124,13 @@ TEST(InjectedTest, TypePassesWhatTheConstructorAsksFor)
 
 TEST(InjectedTest, InjectNamedPassesWhatTheConstructorAsksFor)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>().Named<A>("a").SingleInstance();
-    sut.RegisterType<B>().Named<B>("b");
-    sut.Register(TYPE(UserAndKeeper, INJECT_NAMED(A, "a"), INJECT_NAMED(B, "b")));
+    builder.RegisterType<A>().Named<A>("a").SingleInstance();
+    builder.RegisterType<B>().Named<B>("b");
+    builder.Register(TYPE(UserAndKeeper, INJECT_NAMED(A, "a"), INJECT_NAMED(B, "b")));
+
+    const auto sut = builder.Build();
 
     const auto userAndKeeper = sut.Resolve<UserAndKeeper>();
 
@@ -136,21 +140,25 @@ TEST(InjectedTest, InjectNamedPassesWhatTheConstructorAsksFor)
 
 TEST(InjectedTest, FactoryReturnsAnInjectedInstance)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<Derived>().Named<Middle>("original").SingleInstance();
-    sut.Register(FACTORY(INJECT_NAMED(Middle, "original")));
+    builder.RegisterType<Derived>().Named<Middle>("original").SingleInstance();
+    builder.Register(FACTORY(INJECT_NAMED(Middle, "original")));
+
+    const auto sut = builder.Build();
 
     EXPECT_EQ(sut.ResolveNamed<Middle>("original"), sut.Resolve<Middle>());
 }
 
 TEST(InjectedTest, KeptInjectedInstancesConvertLater)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>().SingleInstance();
-    sut.RegisterType<B>();
-    sut.Register(FACTORY(([a = INJECT(A), b = INJECT(B)]() { return std::make_shared<UserAndKeeper>(a, b); })()));
+    builder.RegisterType<A>().SingleInstance();
+    builder.RegisterType<B>();
+    builder.Register(FACTORY(([a = INJECT(A), b = INJECT(B)]() { return std::make_shared<UserAndKeeper>(a, b); })()));
+
+    const auto sut = builder.Build();
 
     const auto userAndKeeper = sut.Resolve<UserAndKeeper>();
 

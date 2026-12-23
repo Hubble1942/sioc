@@ -4,6 +4,7 @@
 #pragma once
 
 #include <memory>
+#include <utility>
 
 namespace Sioc { namespace TestHelpers {
 
@@ -52,6 +53,14 @@ class Middle : public Base
 
 class Derived : public Middle
 {
+};
+
+class BaseDecorator : public Base
+{
+public:
+    explicit BaseDecorator(std::shared_ptr<Base> inner) : inner_(std::move(inner)) {}
+
+    std::shared_ptr<Base> inner_;
 };
 
 class BaseHolder

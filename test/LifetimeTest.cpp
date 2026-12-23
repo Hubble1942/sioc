@@ -3,7 +3,7 @@
 
 #include "TestHelpers/SomeClasses.h"
 
-#include <Sioc/Container.h>
+#include <Sioc/ContainerBuilder.h>
 #include <gtest/gtest.h>
 
 namespace Sioc {
@@ -12,9 +12,11 @@ using namespace TestHelpers;
 
 TEST(LifetimeTest, UnmodifiedRegistrationIsTransient)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>();
+    builder.RegisterType<A>();
+
+    const auto sut = builder.Build();
 
     auto resolved1 = sut.Resolve<A>();
     auto resolved2 = sut.Resolve<A>();
@@ -24,9 +26,11 @@ TEST(LifetimeTest, UnmodifiedRegistrationIsTransient)
 
 TEST(LifetimeTest, SingleInstanceResolvesAlwaysTheSameInstance)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>().SingleInstance();
+    builder.RegisterType<A>().SingleInstance();
+
+    const auto sut = builder.Build();
 
     void* address = nullptr;
 
@@ -48,9 +52,11 @@ TEST(LifetimeTest, SingleInstanceResolvesAlwaysTheSameInstance)
 
 TEST(LifetimeTest, WeakSingleInstanceResolvesTheSameInstanceWhileItIsExternallyHeld)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>().WeakSingleInstance();
+    builder.RegisterType<A>().WeakSingleInstance();
+
+    const auto sut = builder.Build();
 
     void* address = nullptr;
 

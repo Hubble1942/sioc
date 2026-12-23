@@ -3,6 +3,8 @@
 
 set(SiocTest_SRC
     AsTypeTest.cpp
+    ContainerBuilderTest.cpp
+    DecorateTest.cpp
     Detail/TypeInfoTest.cpp
     InjectedTest.cpp
     LazyTest.cpp

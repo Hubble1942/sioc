@@ -4,58 +4,29 @@
 #pragma once
 
 #include "Detail/ActivatorRegistry.h"
-#include "Detail/DeduceReturnType.h"
-#include "Detail/InstanceFactory.h"
+#include "Detail/IActivator.h"
 #include "Detail/IsCompleteType.h"
-#include "Detail/RegistrationModifier.h"
 #include "Detail/TypeInfo.h"
 #include "Injected.h"
 
 #include <functional>
 #include <memory>
-#include <type_traits>
+#include <string>
 #include <utility>
 #include <vector>
 
 namespace Sioc {
 
-/// The simple inversion of control container.
+/// The simple inversion of control container: resolves the registrations a `ContainerBuilder` took. It is neither
+/// copied nor moved, since the factories that `INJECT_FACTORY` and `INJECT_LAZY` inject keep a reference to it.
 class Container
 {
 public:
-    Container() = default;
     Container(const Container&) = delete;
     Container& operator=(const Container&) = delete;
-
-    /// Registers a delegate that takes the `const Container&` and returns a `std::shared_ptr` to the
-    /// instance.
-    template<typename D, typename T = typename Detail::DeduceReturnType<D>::Type>
-    Detail::RegistrationModifier<T> Register(D delegate)
-    {
-        const auto instanceFactory = std::make_shared<Detail::InstanceFactory<T>>(std::move(delegate));
-
-        Detail::RegistrationModifier<T> registrationModifier(registry_, instanceFactory);
-
-        registrationModifier.template As<T>();
-
-        return registrationModifier;
-    }
-
-    /// Registers a default constructible type.
-    template<typename T>
-    Detail::RegistrationModifier<T> RegisterType()
-    {
-        static_assert(std::is_default_constructible_v<T>, "T must be default constructible");
-
-        return Register([](const Container&) { return std::make_shared<T>(); });
-    }
-
-    /// Registers an existing instance, which every resolve returns.
-    template<typename T>
-    Detail::RegistrationModifier<T> RegisterInstance(std::shared_ptr<T> instance)
-    {
-        return Register([instance = std::move(instance)](const Container&) { return instance; });
-    }
+    Container(Container&&) = delete;
+    Container& operator=(Container&&) = delete;
+    ~Container() = default;
 
     /// Returns an empty `std::shared_ptr` if `T` isn't registered; of several registrations, the last one
     /// wins.
@@ -104,6 +75,10 @@ public:
     }
 
 private:
+    friend class ContainerBuilder;
+
+    explicit Container(Detail::ActivatorRegistry registry) : registry_(std::move(registry)) {}
+
     Detail::ActivatorRegistry registry_;
 };
 

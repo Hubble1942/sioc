@@ -3,7 +3,7 @@
 
 #include "TestHelpers/SomeClasses.h"
 
-#include <Sioc/Container.h>
+#include <Sioc/ContainerBuilder.h>
 #include <gtest/gtest.h>
 
 namespace Sioc {
@@ -12,9 +12,11 @@ using namespace TestHelpers;
 
 TEST(NamedTest, RightNameGivesInstance)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>().Named<A>("Foo");
+    builder.RegisterType<A>().Named<A>("Foo");
+
+    const auto sut = builder.Build();
 
     auto resolved = sut.ResolveNamed<A>("Foo");
 
@@ -23,9 +25,11 @@ TEST(NamedTest, RightNameGivesInstance)
 
 TEST(NamedTest, WrongNameGivesNoInstance)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>().Named<A>("Foo");
+    builder.RegisterType<A>().Named<A>("Foo");
+
+    const auto sut = builder.Build();
 
     auto resolved = sut.ResolveNamed<A>("Bar");
 
@@ -34,9 +38,11 @@ TEST(NamedTest, WrongNameGivesNoInstance)
 
 TEST(NamedTest, StillAccessibleWithoutName)
 {
-    Container sut;
+    ContainerBuilder builder;
 
-    sut.RegisterType<A>().Named<A>("Foo");
+    builder.RegisterType<A>().Named<A>("Foo");
+
+    const auto sut = builder.Build();
 
     auto resolved = sut.Resolve<A>();
 

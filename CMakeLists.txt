@@ -5,7 +5,7 @@
 ### General cmake settings
 ###############################################################################
 cmake_minimum_required(VERSION 3.19)
-project(Sioc VERSION 4.0)
+project(Sioc VERSION 5.0)
 
 ###############################################################################
 ### Compiler settings
